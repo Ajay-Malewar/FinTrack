@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: fintrack-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: fintrack123
+      MYSQL_DATABASE: fintrack_users
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: fintrack-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass fintrack123
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: fintrack-mail
+    ports:
+      - "1025:1025"   # SMTP port (your app sends here)
+      - "8025:8025"   # Web UI to READ emails at http://localhost:8025
+
+volumes:
+  mysql_data:

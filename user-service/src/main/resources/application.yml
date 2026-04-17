@@ -1,0 +1,67 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: user-service
+
+  # MySQL — runs in Docker locally (free)
+  datasource:
+    url: jdbc:mysql://localhost:3306/fintrack_users?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update        # auto-creates tables — no manual SQL needed
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+  # Redis — runs in Docker locally (free)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: fintrack123
+
+  # MailHog — fake SMTP, view emails at http://localhost:8025 (free)
+  mail:
+    host: localhost
+    port: 1025
+    username: ""
+    password: ""
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+# JWT config
+jwt:
+  secret: fintrack-super-secret-key-must-be-at-least-256-bits-long-for-hs256
+  access-token-expiry: 900000       # 15 minutes in ms
+  refresh-token-expiry: 604800000   # 7 days in ms
+
+# Swagger UI at http://localhost:8081/swagger-ui.html
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /api-docs
+
+# Actuator health at http://localhost:8081/actuator/health
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+        management:
+          health:
+            redis:
+              enabled=false:
