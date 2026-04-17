@@ -1,0 +1,4 @@
+com\fintrack\gateway\ApiGatewayApplication.class
+com\fintrack\gateway\JwtAuthFilter.class
+com\fintrack\gateway\FallbackController.class
+com\fintrack\gateway\JwtAuthFilter$Config.class

@@ -1,0 +1,92 @@
+server:
+  port: 8080   # The ONE port your frontend / Postman talks to
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # CONCEPT: Routes — when a request hits the gateway, which service gets it?
+      # lb://service-name means "load-balance across all instances of this service"
+      # Eureka resolves the service name to the actual IP:PORT
+      routes:
+
+        # All /api/auth/** and /api/users/** → User Service
+#        - id: user-service
+#          uri: lb://user-service
+#          predicates:
+#            - Path=/api/auth/**, /api/users/**, /api/admin/**
+#          filters:
+#            - name: CircuitBreaker
+#              args:
+#                name: user-service-cb
+#                fallbackUri: forward:/fallback/user-service
+#
+#        # All /api/accounts/** → Account Service
+#        - id: account-service
+#          uri: lb://account-service
+#          predicates:
+#            - Path=/api/accounts/**
+#          filters:
+#            - JwtAuthFilter   # our custom filter — validates JWT before forwarding
+#            - name: CircuitBreaker
+#              args:
+#                name: account-service-cb
+#                fallbackUri: forward:/fallback/account-service
+
+
+      spring:
+        cloud:
+          gateway:
+            routes:
+              - id: user-service
+                uri: lb://USER-SERVICE
+                predicates:
+                  - Path=/users/**
+
+              - id: account-service
+                uri: lb://ACCOUNT-SERVICE
+                predicates:
+                  - Path=/accounts/**
+
+
+
+      # Global CORS — allows your frontend (React/Angular) to call the gateway
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "*"
+            allowed-methods: "*"
+            allowed-headers: "*"
+
+  # Eureka registration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# JWT secret — must match user-service secret exactly
+jwt:
+  secret: fintrack-super-secret-key-must-be-at-least-256-bits-long-for-hs256
+
+# Resilience4j circuit breaker config
+resilience4j:
+  circuitbreaker:
+    instances:
+      user-service-cb:
+        sliding-window-size: 10
+        failure-rate-threshold: 50        # open circuit if 50% of calls fail
+        wait-duration-in-open-state: 10s  # wait 10s before trying again
+      account-service-cb:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
